@@ -3,6 +3,8 @@ package com.mse.edu.forum.api;
 import com.mse.edu.forum.api.generated.AuthApi;
 import com.mse.edu.forum.api.generated.model.LoginRequest;
 import com.mse.edu.forum.api.generated.model.LoginResponse;
+import com.mse.edu.forum.api.generated.model.RegisterRequest;
+import com.mse.edu.forum.api.generated.model.UserResponse;
 import com.mse.edu.forum.service.AuthService;
 import jakarta.validation.Valid;
 import org.apache.logging.log4j.LogManager;
@@ -32,5 +34,12 @@ public class AuthApiController implements AuthApi {
 			log.debug("login failed: {}", e.getMessage());
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
+	}
+
+	@Override
+	public ResponseEntity<UserResponse> register(@Valid RegisterRequest registerRequest) {
+		log.debug("register invoked username={}", registerRequest.getUsername());
+		UserResponse registered = authService.register(registerRequest);
+		return ResponseEntity.status(HttpStatus.CREATED).body(registered);
 	}
 }

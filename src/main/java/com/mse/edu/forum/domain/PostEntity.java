@@ -6,6 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,19 +25,36 @@ public class PostEntity {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(nullable = false)
+	@Column(nullable = false, unique = true)
 	private String title;
 
 	@Column(nullable = false, length = 10_000)
 	private String content;
 
+	@Column(name = "author_id", nullable = false)
+	private Long authorId;
+
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
+
+	@Column(nullable = false)
+	private Instant modifiedAt;
+
+	@Column(nullable = false)
+	private long viewCount;
 
 	@PrePersist
 	void onCreate() {
 		if (createdAt == null) {
 			createdAt = Instant.now();
 		}
+		if (modifiedAt == null) {
+			modifiedAt = createdAt;
+		}
+	}
+
+	@PreUpdate
+	void onUpdate() {
+		modifiedAt = Instant.now();
 	}
 }

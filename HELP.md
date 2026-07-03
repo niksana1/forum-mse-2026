@@ -90,6 +90,13 @@ In CI/CD, inject these variables from your secret manager:
 - `JWT_SECRET`
 - `JWT_EXPIRATION_MS`
 
+## Frontend
+
+The editable plain HTML/CSS/JavaScript UI lives in the top-level `frontend/` directory.
+During Maven's resource-processing phase, its files are copied to `target/classes/static`,
+where Spring Boot serves them at `http://localhost:9000/`. Do not edit generated files under
+`target/classes/static`; change `frontend/` and rebuild the application instead.
+
 ## Health, readiness, liveness, startup probes (Actuator)
 
 The app now exposes production-style probe endpoints via Spring Boot Actuator.

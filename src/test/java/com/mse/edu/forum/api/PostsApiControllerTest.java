@@ -2,14 +2,17 @@ package com.mse.edu.forum.api;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.mse.edu.forum.domain.PostEntity;
 import com.mse.edu.forum.maintenance.RestoreMaintenanceState;
 import com.mse.edu.forum.repo.PostRepository;
+import com.mse.edu.forum.repo.UserRepository;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,6 +46,8 @@ class PostsApiControllerTest {
 		registry.add("spring.datasource.username", POSTGRES::getUsername);
 		registry.add("spring.datasource.password", POSTGRES::getPassword);
 		registry.add("spring.datasource.driver-class-name", POSTGRES::getDriverClassName);
+		registry.add("app.jwt.secret", () -> "test-secret-with-at-least-thirty-two-characters");
+		registry.add("app.jwt.expiration-ms", () -> 86_400_000L);
 	}
 
 	@Autowired
@@ -50,6 +55,9 @@ class PostsApiControllerTest {
 
 	@Autowired
 	private PostRepository postRepository;
+
+	@Autowired
+	private UserRepository userRepository;
 
 	@Autowired
 	private RestoreMaintenanceState restoreMaintenanceState;
@@ -130,6 +138,34 @@ class PostsApiControllerTest {
 	}
 
 	@Test
+	void getPostById_incrementsAndReturnsUpdatedViewCount() throws Exception {
+		PostEntity post = savePost("Viewed post");
+
+		mockMvc.perform(get("/posts/{id}", post.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.authorId").value(post.getAuthorId()))
+				.andExpect(jsonPath("$.modifiedAt").exists())
+				.andExpect(jsonPath("$.viewCount").value(1));
+
+		mockMvc.perform(get("/posts/{id}", post.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.viewCount").value(2));
+
+		assertEquals(2L, postRepository.findById(post.getId()).orElseThrow().getViewCount());
+	}
+
+	@Test
+	void listPosts_doesNotIncrementViewCount() throws Exception {
+		PostEntity post = savePost("Listed post");
+
+		mockMvc.perform(get("/posts"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].viewCount").value(0));
+
+		assertEquals(0L, postRepository.findById(post.getId()).orElseThrow().getViewCount());
+	}
+
+	@Test
 	void listPosts_isPublic() throws Exception {
 		String token = loginAndGetToken("admin", "admin");
 		mockMvc.perform(post("/posts")
@@ -150,7 +186,7 @@ class PostsApiControllerTest {
 	}
 
 	@Test
-	void listPosts_returnsInsertionOrder() throws Exception {
+	void listPosts_returnsNewestFirst() throws Exception {
 		String token = loginAndGetToken("admin", "admin");
 
 		mockMvc.perform(post("/posts")
@@ -177,8 +213,8 @@ class PostsApiControllerTest {
 
 		mockMvc.perform(get("/posts"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].title").value("Post A"))
-				.andExpect(jsonPath("$[1].title").value("Post B"));
+				.andExpect(jsonPath("$[0].title").value("Post B"))
+				.andExpect(jsonPath("$[1].title").value("Post A"));
 	}
 
 	@Test
@@ -250,5 +286,13 @@ class PostsApiControllerTest {
 			throw new IllegalStateException("Field not found: " + fieldName + " in " + json);
 		}
 		return Long.parseLong(matcher.group(1));
+	}
+
+	private PostEntity savePost(String title) {
+		PostEntity post = new PostEntity();
+		post.setTitle(title);
+		post.setContent("Test content");
+		post.setAuthorId(userRepository.findByUsername("admin").orElseThrow().getId());
+		return postRepository.saveAndFlush(post);
 	}
 }

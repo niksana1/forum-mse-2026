@@ -1,6 +1,7 @@
 package com.mse.edu.forum.mapper;
 
 import com.mse.edu.forum.api.generated.model.CreateUserRequest;
+import com.mse.edu.forum.api.generated.model.RegisterRequest;
 import com.mse.edu.forum.api.generated.model.UpdateUserRequest;
 import com.mse.edu.forum.api.generated.model.UserResponse;
 import com.mse.edu.forum.api.generated.model.UserRole;
@@ -23,6 +24,14 @@ public interface UserMapper {
 	@Mapping(target = "email", source = "email", qualifiedByName = "normalizeEmail")
 	@Mapping(target = "role", source = "role")
 	UserEntity toEntity(CreateUserRequest request);
+
+	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "createdAt", ignore = true)
+	@Mapping(target = "passwordHash", ignore = true)
+	@Mapping(target = "role", ignore = true)
+	@Mapping(target = "username", source = "username", qualifiedByName = "trimmed")
+	@Mapping(target = "email", source = "email", qualifiedByName = "normalizeEmail")
+	UserEntity toEntity(RegisterRequest request);
 
 	@Mapping(target = "createdAt", source = "createdAt", qualifiedByName = "instantToOffset")
 	@Mapping(target = "role", source = "role")

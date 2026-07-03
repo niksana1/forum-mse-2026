@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forum</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">MSE Forum</a>
+    <nav>
+      <a class="nav-link" href="#">Forum</a>
+      <a id="admin-nav" class="nav-link hidden" href="#admin">Admin</a>
+      <span id="current-user" class="muted">Browsing as guest</span>
+      <button id="logout-button" class="secondary hidden" type="button">Log out</button>
+      <a class="docs-link" href="/docs" target="_blank" rel="noreferrer">API docs</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="message" class="message hidden" role="status"></div>
+
+    <div id="forum-view">
+      <section id="auth-section" class="auth-section">
+      <div class="auth-intro">
+        <h2>Join the conversation</h2>
+        <p class="muted">Use an existing account or create a new one in a moment.</p>
+      </div>
+      <div class="auth-grid">
+        <form id="login-form" class="card">
+          <h2>Log in</h2>
+          <label>Username<input name="username" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit">Log in</button>
+        </form>
+
+        <form id="register-form" class="card">
+          <h2>Create account</h2>
+          <label>Username<input name="username" autocomplete="username" maxlength="100" required></label>
+          <label>Email <span class="muted">(optional)</span><input name="email" type="email" autocomplete="email"></label>
+          <label>Password<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+          <button type="submit">Register</button>
+        </form>
+      </div>
+      </section>
+
+      <section id="list-view">
+      <div class="section-heading">
+        <div><p class="eyebrow">Community</p><h1 id="topics-heading">Latest topics</h1></div>
+        <button id="show-create-button" class="hidden" type="button">New topic</button>
+      </div>
+
+      <form id="create-post-form" class="card hidden">
+        <div class="form-heading"><h2>Create topic</h2><button class="text-button" data-close-form type="button">Cancel</button></div>
+        <label>Title<input name="title" maxlength="255" required></label>
+        <label>Content<textarea name="content" rows="6" maxlength="10000" required></textarea></label>
+        <button type="submit">Publish topic</button>
+      </form>
+
+      <div id="post-list" class="topic-list" aria-live="polite"></div>
+      </section>
+
+      <section id="detail-view" class="hidden">
+      <button id="back-button" class="text-button" type="button">&larr; All topics</button>
+      <article id="post-detail" class="card topic-detail"></article>
+
+      <form id="edit-post-form" class="card hidden">
+        <div class="form-heading"><h2>Edit topic</h2><button class="text-button" data-cancel-edit type="button">Cancel</button></div>
+        <label>Title<input name="title" maxlength="255" required></label>
+        <label>Content<textarea name="content" rows="6" maxlength="10000" required></textarea></label>
+        <button type="submit">Save changes</button>
+      </form>
+
+      <div class="section-heading replies-heading"><h2>Replies</h2><span id="reply-total" class="muted"></span></div>
+      <div id="reply-list" class="reply-list"></div>
+      <div id="reply-pagination" class="pagination"></div>
+
+      <form id="create-reply-form" class="card hidden">
+        <h2>Add a reply</h2>
+        <label>Reply<textarea name="content" rows="4" maxlength="10000" required></textarea></label>
+        <button type="submit">Post reply</button>
+      </form>
+      <p id="reply-login-hint" class="card muted">Log in to join the conversation.</p>
+      </section>
+    </div>
+
+    <section id="admin-view" class="hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow">Administration</p><h1>Admin tools</h1></div>
+      </div>
+      <div class="card admin-card">
+        <h2>Promote a moderator</h2>
+        <p class="muted">Enter the user ID of the account that should receive moderator permissions.</p>
+        <form id="promote-form" class="inline-form">
+          <label>User ID<input name="userId" type="number" min="1" placeholder="e.g. 12" required></label>
+          <button type="submit">Make moderator</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

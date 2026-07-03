@@ -1,9 +1,11 @@
 package com.mse.edu.forum.service;
 
 import com.mse.edu.forum.api.generated.model.CreateUserRequest;
+import com.mse.edu.forum.api.generated.model.RegisterRequest;
 import com.mse.edu.forum.api.generated.model.UpdateUserRequest;
 import com.mse.edu.forum.api.generated.model.UserResponse;
 import com.mse.edu.forum.domain.UserEntity;
+import com.mse.edu.forum.domain.UserRole;
 import com.mse.edu.forum.mapper.UserMapper;
 import com.mse.edu.forum.repo.UserRepository;
 import com.mse.edu.forum.security.ForumUserDetails;
@@ -55,6 +57,21 @@ public class UserService {
 	}
 
 	@Transactional
+	public UserResponse register(RegisterRequest request) {
+		UserEntity entity = userMapper.toEntity(request);
+		entity.setRole(UserRole.USER);
+		if (userRepository.existsByUsername(entity.getUsername())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken");
+		}
+		if (entity.getEmail() != null && userRepository.existsByEmail(entity.getEmail())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already in use");
+		}
+		entity.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+		UserEntity saved = userRepository.save(entity);
+		return userMapper.toResponse(saved);
+	}
+
+	@Transactional
 	public Optional<UserResponse> update(Long id, UpdateUserRequest request) {
 		Optional<UserEntity> existing = userRepository.findById(id);
 		if (existing.isEmpty()) {
@@ -90,6 +107,20 @@ public class UserService {
 		}
 		userRepository.deleteById(id);
 		return true;
+	}
+
+	@Transactional
+	public Optional<UserResponse> promoteToModerator(Long id) {
+		if (!isAdmin()) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can assign moderators");
+		}
+		Optional<UserEntity> existing = userRepository.findById(id);
+		if (existing.isEmpty()) {
+			return Optional.empty();
+		}
+		UserEntity entity = existing.get();
+		entity.setRole(UserRole.MODERATOR);
+		return Optional.of(userMapper.toResponse(userRepository.save(entity)));
 	}
 
 	private static boolean isAdmin() {

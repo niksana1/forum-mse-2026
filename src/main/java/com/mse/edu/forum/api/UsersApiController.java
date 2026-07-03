@@ -69,4 +69,14 @@ public class UsersApiController implements UsersApi {
 		}
 		return ResponseEntity.notFound().build();
 	}
+
+	@Override
+	@PreAuthorize("hasRole('ADMIN')")
+	public ResponseEntity<UserResponse> promoteUserToModerator(Long id) {
+		log.debug("promoteUserToModerator invoked id={}", id);
+		return userService
+				.promoteToModerator(id)
+				.map(ResponseEntity::ok)
+				.orElseGet(() -> ResponseEntity.notFound().build());
+	}
 }

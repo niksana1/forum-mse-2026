@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -16,6 +17,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
 	@Bean
@@ -29,7 +31,8 @@ public class SecurityConfig {
 		http.formLogin(AbstractHttpConfigurer::disable);
 		http.httpBasic(AbstractHttpConfigurer::disable);
 		http.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/auth/login").permitAll()
+				.requestMatchers("/", "/index.html", "/styles.css", "/app.js", "/favicon.ico").permitAll()
+				.requestMatchers("/auth/login", "/auth/register").permitAll()
 				.requestMatchers(HttpMethod.GET, "/posts", "/posts/**").permitAll()
 				.requestMatchers(HttpMethod.GET, "/replies", "/replies/**").permitAll()
 				.requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
